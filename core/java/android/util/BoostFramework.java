@@ -60,6 +60,7 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 
@@ -360,6 +361,11 @@ public class BoostFramework {
         synchronized(BoostFramework.class) {
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
             if (sIsLoaded == false) {
+                if (!new File(PERFORMANCE_JAR).exists()) {
+                    sIsLoaded = true;
+                    sUxIsLoaded = true;
+                    return;
+                }
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
                 try {
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
@@ -455,26 +461,32 @@ public class BoostFramework {
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
                 }
                 catch(Exception e) {
+                    sIsLoaded = true;
                     Log.e(TAG,"BoostFramework() : Exception_1 = " + e);
                 }
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
 // QTI_BEGIN: 2018-10-31: Core: IOP/UXE: This change is related to IOP and UXE Feature.
                 // Load UXE Class now Adding new try/catch block to avoid
                 // any interference with Qperformance
-                try {
-                    sUxPerfClass = Class.forName(UXPERFORMANCE_CLASS);
+                if (new File(UXPERFORMANCE_JAR).exists()) {
+                    try {
+                        sUxPerfClass = Class.forName(UXPERFORMANCE_CLASS);
 
-                    Class[] argUxClasses = new Class[] {int.class, String.class, String.class};
+                        Class[] argUxClasses = new Class[] {int.class, String.class, String.class};
 // QTI_END: 2018-10-31: Core: IOP/UXE: This change is related to IOP and UXE Feature.
 // QTI_BEGIN: 2019-05-30: Core: Perf: Change for AGPE
-                    sUxIOPStart = sUxPerfClass.getDeclaredMethod("perfIOPrefetchStart", argUxClasses);
+                        sUxIOPStart = sUxPerfClass.getDeclaredMethod("perfIOPrefetchStart", argUxClasses);
 // QTI_END: 2019-05-30: Core: Perf: Change for AGPE
 // QTI_BEGIN: 2018-10-31: Core: IOP/UXE: This change is related to IOP and UXE Feature.
 
+                        sUxIsLoaded = true;
+                    }
+                    catch(Exception e) {
+                        sUxIsLoaded = true;
+                        Log.e(TAG,"BoostFramework() Ux Perf: Exception = " + e);
+                    }
+                } else {
                     sUxIsLoaded = true;
-                }
-                catch(Exception e) {
-                    Log.e(TAG,"BoostFramework() Ux Perf: Exception = " + e);
                 }
 // QTI_END: 2018-10-31: Core: IOP/UXE: This change is related to IOP and UXE Feature.
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
